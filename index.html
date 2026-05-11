@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KeyInvest — Cyber Security Awareness Training</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #f4f6f9; min-height: 100vh; padding: 1.5rem 1rem 3rem; color: #1a1a1a; }
+  :root {
+    --teal: #009B9E; --navy: #1B2A4A; --orange: #D4622B;
+    --teal-light: #E1F5EE; --navy-light: #e8ecf4;
+    --border: #dde1e8; --bg: #fff; --surface: #f4f6f9;
+    --text: #1a1a1a; --muted: #5c6270;
+    --radius: 10px; --radius-sm: 7px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .header-bar { background: var(--navy); border-radius: var(--radius); padding: 1.25rem 1.5rem; color: #fff; margin-bottom: 1.25rem; }
+  .ki-logo { font-size: 15px; font-weight: 600; color: var(--teal); margin-bottom: 0.3rem; letter-spacing: -0.3px; }
+  .header-title { font-size: 13px; color: rgba(255,255,255,0.72); }
+  .prog-wrap { background: rgba(255,255,255,0.18); border-radius: 99px; height: 5px; margin-top: 0.5rem; }
+  .prog-fill { height: 5px; border-radius: 99px; background: var(--teal); transition: width 0.4s ease; }
+
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .card-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .card-body { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; letter-spacing: 0.03em; }
+  .badge-teal { background: var(--teal-light); color: var(--navy); }
+  .badge-orange { background: #fbeee8; color: var(--orange); }
+  .badge-navy { background: var(--navy-light); color: var(--navy); }
+  .badge-green { background: #eaf3de; color: #3b6d11; }
+
+  .scenario { background: var(--surface); border-left: 3px solid var(--teal); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem 1.25rem; margin: 1rem 0; font-size: 14px; color: var(--text); line-height: 1.65; }
+  .scenario-label { font-size: 11px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+
+  .options { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+  .opt { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.8rem 1rem; font-size: 14px; color: var(--text); cursor: pointer; text-align: left; line-height: 1.5; transition: background 0.12s, border-color 0.12s; }
+  .opt:hover:not(:disabled) { background: var(--surface); border-color: #b0bad4; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { background: #eaf3de; border-color: #3b6d11; color: #27500a; }
+  .opt.wrong { background: #fcebeb; border-color: #a32d2d; color: #791f1f; }
+
+  .feedback { border-radius: var(--radius-sm); padding: 0.9rem 1.1rem; margin-top: 0.8rem; font-size: 14px; line-height: 1.65; display: none; }
+  .feedback.show { display: block; }
+  .fb-correct { background: #eaf3de; color: #27500a; border: 1px solid #639922; }
+  .fb-wrong { background: #fcebeb; color: #791f1f; border: 1px solid #a32d2d; }
+  .fb-head { font-weight: 700; margin-bottom: 0.25rem; }
+
+  .nav { display: flex; gap: 0.75rem; margin-top: 1.25rem; justify-content: space-between; align-items: center; }
+  .btn-primary { background: var(--navy); color: #fff; border: none; border-radius: var(--radius-sm); padding: 0.7rem 1.5rem; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+  .btn-primary:hover { opacity: 0.87; }
+  .btn-primary:disabled { opacity: 0.38; cursor: default; }
+  .btn-outline { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.7rem 1.25rem; font-size: 14px; cursor: pointer; }
+  .btn-outline:hover { background: var(--surface); }
+
+  .sec-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .sec-num { width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .sec-title { font-size: 17px; font-weight: 600; color: var(--text); }
+
+  ul.kl { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  ul.kl li { font-size: 14px; color: var(--muted); padding-left: 1.1rem; position: relative; line-height: 1.55; }
+  ul.kl li::before { content: ''; position: absolute; left: 0; top: 0.58em; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+
+  .chk { display: flex; flex-direction: column; gap: 0.6rem; margin: 0.75rem 0 0; }
+  .chk-row { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .chk-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--teal-light); color: var(--teal); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+  .intro-hero { background: var(--navy); border-radius: var(--radius); padding: 2rem 1.5rem; color: #fff; margin-bottom: 1.25rem; text-align: center; }
+  .intro-hero h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+  .intro-hero p { font-size: 14px; color: rgba(255,255,255,0.72); line-height: 1.65; }
+  .tags { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+  .tag { background: rgba(255,255,255,0.13); color: rgba(255,255,255,0.85); font-size: 12px; padding: 4px 12px; border-radius: 99px; }
+
+  .score-ring { width: 96px; height: 96px; border-radius: 50%; border: 5px solid var(--teal); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .score-big { font-size: 26px; font-weight: 700; color: var(--text); }
+  .score-sub { font-size: 11px; color: var(--muted); }
+
+  .completion-form { border-radius: var(--radius); border: 1px solid #5dcaa5; background: var(--teal-light); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .completion-form h3 { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 0.75rem; }
+  .form-row { margin-bottom: 0.75rem; }
+  .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-row input { width: 100%; border: 1px solid #9fe1cb; border-radius: var(--radius-sm); padding: 0.6rem 0.8rem; font-size: 14px; background: #fff; color: var(--text); }
+  .form-row input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .check-row-consent { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.5rem; font-size: 13px; color: #085041; line-height: 1.5; }
+  .check-row-consent input[type=checkbox] { margin-top: 2px; flex-shrink: 0; width: 15px; height: 15px; accent-color: var(--teal); }
+  .btn-submit { background: var(--teal); color: #fff; border: none; border-radius: var(--radius-sm); padding: 0.7rem 1.5rem; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 0.75rem; transition: opacity 0.15s; }
+  .btn-submit:hover { opacity: 0.87; }
+  .btn-submit:disabled { opacity: 0.4; cursor: default; }
+
+  .completion-confirmed { border-radius: var(--radius); border: 1px solid #5dcaa5; background: var(--teal-light); padding: 1.25rem 1.5rem; margin-bottom: 1rem; display: none; }
+  .completion-confirmed h3 { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 0.4rem; }
+  .completion-confirmed p { font-size: 13px; color: #085041; line-height: 1.55; }
+  .ref-code { font-family: monospace; font-size: 13px; background: rgba(0,155,158,0.12); padding: 3px 8px; border-radius: 4px; color: var(--navy); font-weight: 700; }
+
+  .orange-card { border-left: 3px solid var(--orange); border-radius: 0 var(--radius) var(--radius) 0; }
+  hr.div { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+  @media print {
+    body { background: #fff; }
+    .nav, .btn-outline, .btn-primary, .btn-submit { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- INTRO -->
+<div id="s-intro" class="screen active">
+  <div class="intro-hero">
+    <div style="font-size:18px;font-weight:700;color:var(--teal);margin-bottom:0.75rem;">Key<br>Invest</div>
+    <h1>Cyber Security Awareness</h1>
+    <p>Protecting our members is everyone's responsibility. This 5-minute module covers the real threats we face and what you must do when they happen.</p>
+    <div class="tags">
+      <span class="tag">CPS 234</span><span class="tag">CPS 230</span><span class="tag">Investor Services</span><span class="tag">Distribution</span><span class="tag">~5 min</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Who this is for</div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
+      <span class="badge badge-teal">Investor Services team</span>
+      <span class="badge badge-navy">Distribution &amp; adviser support</span>
+      <span class="badge badge-orange">All KeyInvest staff</span>
+    </div>
+    <div class="card-body" style="margin-top:0.75rem;">You handle member information every day — account details, policy data, beneficiary records. Our members trust us with some of the most sensitive moments of their lives. APRA requires us to protect that data under CPS 234. So does common decency.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">What you will learn</div>
+    <ul class="kl">
+      <li>How to spot phishing and social engineering targeting our workflows</li>
+      <li>What to do when a caller tries to get member information they shouldn't have</li>
+      <li>How to handle member data safely — in Garradin, email, and the portal</li>
+      <li>What a security incident looks like and exactly who to call</li>
+      <li>Your obligations under CPS 234 and why they exist</li>
+    </ul>
+  </div>
+  <div class="nav" style="justify-content:flex-end;">
+    <button class="btn-primary" onclick="goTo('s-threat')">Start module</button>
+  </div>
+</div>
+
+<!-- THREAT LANDSCAPE -->
+<div id="s-threat" class="screen">
+  <div class="header-bar">
+    <div class="ki-logo">KeyInvest</div>
+    <div class="header-title">Section 1 of 4 — The threat landscape</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:10%"></div></div>
+  </div>
+  <div class="sec-head"><div class="sec-num">1</div><div class="sec-title">Why we are a target</div></div>
+  <div class="card">
+    <div class="card-body">KeyInvest holds policy and personal information for approximately 50,000 members. Funeral bond members often cannot access their funds until death — but their personal information (name, address, date of birth, beneficiary details) is extremely valuable to a fraudster. It can be used to open credit, access other accounts, or impersonate a deceased person.</div>
+  </div>
+  <div class="card">
+    <span class="badge badge-orange" style="margin-bottom:0.75rem;">Our biggest risks</span>
+    <div class="chk">
+      <div class="chk-row"><div class="chk-dot">1</div><div><strong>Social engineering via phone.</strong> A caller pretends to be a member, adviser, or funeral director to extract policy details or trigger a transaction.</div></div>
+      <div class="chk-row"><div class="chk-dot">2</div><div><strong>Phishing email.</strong> A convincing email to Investor Services or Distribution appearing to be from a member, adviser firm, or internally from a colleague.</div></div>
+      <div class="chk-row"><div class="chk-dot">3</div><div><strong>Unauthorised portal access.</strong> Advisers or funeral directors using shared credentials, or credentials not revoked after they leave a firm.</div></div>
+      <div class="chk-row"><div class="chk-dot">4</div><div><strong>Data in the wrong place.</strong> Member details in an email attachment, a personal USB, or an unencrypted spreadsheet outside the controlled system.</div></div>
+    </div>
+  </div>
+  <div class="card orange-card">
+    <span class="badge badge-orange" style="margin-bottom:0.5rem;">APRA CPS 234 — your obligation</span>
+    <div class="card-body">Under CPS 234, every KeyInvest staff member must maintain information security capability proportionate to their role. That is not an IT obligation — it is yours. If you handle a call, process a transaction, or send an email with member data, you are a security control. APRA can ask us to prove it.</div>
+  </div>
+  <div class="nav">
+    <button class="btn-outline" onclick="goTo('s-intro')">Back</button>
+    <button class="btn-primary" onclick="goTo('s-q1')">Continue</button>
+  </div>
+</div>
+
+<!-- Q1 -->
+<div id="s-q1" class="screen">
+  <div class="header-bar">
+    <div class="ki-logo">KeyInvest</div>
+    <div class="header-title">Section 2 of 4 — Phone &amp; identity verification</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:30%"></div></div>
+  </div>
+  <div class="sec-head"><div class="sec-num">2</div><div class="sec-title">Scenario: the urgent caller</div></div>
+  <div class="scenario">
+    <div class="scenario-label">Investor Services — inbound call</div>
+    You receive a call from someone who says: <em>"Hi, I'm calling about my mother's funeral bond. She passed away last night. I just need to confirm her policy number and address so I can start the paperwork. I'm really upset — can you just read it out to me quickly?"</em>
+  </div>
+  <div class="card">
+    <div class="card-title">What do you do?</div>
+    <div class="card-body" style="margin-bottom:0.5rem;">Select the best response.</div>
+    <div class="options" id="q1-opts">
+      <button class="opt" onclick="answer('q1',0,false)">Read out the address — the caller sounds genuinely distressed and knows it's their mother's account.</button>
+      <button class="opt" onclick="answer('q1',1,true)">Express sympathy, then follow the identity verification procedure before sharing any details.</button>
+      <button class="opt" onclick="answer('q1',2,false)">Transfer them to a manager so the decision is not yours to make.</button>
+      <button class="opt" onclick="answer('q1',3,false)">Ask them to email the request instead so there is a paper trail.</button>
+    </div>
+    <div class="feedback" id="q1-fb"><div class="fb-head" id="q1-fh"></div><div id="q1-ft"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Identity verification — the KeyInvest standard</div>
+    <ul class="kl">
+      <li>Sympathise genuinely, then explain you must verify identity before accessing any account.</li>
+      <li>Confirm: full name, date of birth, and a secondary identifier (address or policy number they supply to you).</li>
+      <li>If they can't verify — do not read anything. Offer to send a callback to the registered contact number.</li>
+      <li>Social engineering attacks specifically exploit emotional pressure. Grief is real — but so is fraud.</li>
+      <li>If you are unsure, escalate to your team leader. Do not guess.</li>
+    </ul>
+  </div>
+  <div class="nav">
+    <button class="btn-outline" onclick="goTo('s-threat')">Back</button>
+    <button class="btn-primary" id="q1-next" onclick="goTo('s-q2')" disabled>Continue</button>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div id="s-q2" class="screen">
+  <div class="header-bar">
+    <div class="ki-logo">KeyInvest</div>
+    <div class="header-title">Section 2 of 4 — Phishing &amp; email</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:48%"></div></div>
+  </div>
+  <div class="sec-head"><div class="sec-num">2</div><div class="sec-title">Scenario: the suspicious email</div></div>
+  <div class="scenario">
+    <div class="scenario-label">Distribution team — email received</div>
+    You receive an email appearing to be from a financial adviser at a firm you recognise. It says: <em>"Hi, I'm updating my client's bank details ahead of their bond maturity. Can you make the change to BSB 062-xxx, Acc 1234xxxx? I'm heading into a meeting so don't call — just reply to confirm it's done."</em> The sender address is <code>j.smith@chapmanfinancialadvice.net</code>
+  </div>
+  <div class="card">
+    <div class="card-title">What do you do?</div>
+    <div class="options" id="q2-opts">
+      <button class="opt" onclick="answer('q2',0,false)">Make the change and reply to confirm — you know the adviser and it sounds routine.</button>
+      <button class="opt" onclick="answer('q2',1,false)">Reply asking for the client's policy number before proceeding.</button>
+      <button class="opt" onclick="answer('q2',2,true)">Do not act. Call the adviser on a verified number to confirm the request before touching anything.</button>
+      <button class="opt" onclick="answer('q2',3,false)">Forward to your team leader and let them decide.</button>
+    </div>
+    <div class="feedback" id="q2-fb"><div class="fb-head" id="q2-fh"></div><div id="q2-ft"></div></div>
+  </div>
+  <div class="card">
+    <span class="badge badge-orange" style="margin-bottom:0.6rem;">Bank account fraud — how it works</span>
+    <div class="card-body">Attackers compromise an adviser's email, or register a lookalike domain (e.g. <code>.net</code> vs <code>.com.au</code>), then send plausible change requests timed for urgency. Any bank detail or beneficiary change must be verified by outbound call to a number already on file — never a number provided in the same email.</div>
+  </div>
+  <div class="nav">
+    <button class="btn-outline" onclick="goTo('s-q1')">Back</button>
+    <button class="btn-primary" id="q2-next" onclick="goTo('s-q3')" disabled>Continue</button>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div id="s-q3" class="screen">
+  <div class="header-bar">
+    <div class="ki-logo">KeyInvest</div>
+    <div class="header-title">Section 3 of 4 — Data handling &amp; access</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:65%"></div></div>
+  </div>
+  <div class="sec-head"><div class="sec-num">3</div><div class="sec-title">Scenario: data in the wrong place</div></div>
+  <div class="scenario">
+    <div class="scenario-label">Investor Services — working from home</div>
+    You export a list of 200 member records from Garradin to an Excel file on your desktop to check for errors. A colleague asks if they can have a copy to cross-check their work. You email it to them.
+  </div>
+  <div class="card">
+    <div class="card-title">What is the problem here?</div>
+    <div class="options" id="q3-opts">
+      <button class="opt" onclick="answer('q3',0,false)">The spreadsheet should have been password-protected before emailing.</button>
+      <button class="opt" onclick="answer('q3',1,true)">Member data should not leave Garradin into uncontrolled files. The colleague should access through the system — not a spreadsheet copy.</button>
+      <button class="opt" onclick="answer('q3',2,false)">Emailing colleagues internally is fine — it only becomes a problem if it goes external.</button>
+      <button class="opt" onclick="answer('q3',3,false)">The file should have been saved to the shared N: drive, not the desktop.</button>
+    </div>
+    <div class="feedback" id="q3-fb"><div class="fb-head" id="q3-fh"></div><div id="q3-ft"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Safe data handling at KeyInvest</div>
+    <ul class="kl">
+      <li>Member data lives in Garradin. That is the system of record. Access it there.</li>
+      <li>Do not export member records to personal files, USB drives, or personal email accounts — ever.</li>
+      <li>If you need to share data with a colleague, use the system or SharePoint with appropriate access controls.</li>
+      <li>Email is not encrypted end-to-end. Attaching member records creates copies outside the controlled system.</li>
+      <li>Under CPS 230, we must manage data risk in our operations. Uncontrolled copies are operational risk.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="badge badge-teal" style="margin-bottom:0.5rem;">Portal &amp; adviser access</span>
+    <div class="card-body">When a funeral director or adviser leaves their firm, their portal access must be removed immediately. If you become aware of a personnel change at a partner firm, notify the technology team the same day. Dormant credentials are a known attack vector — they were identified as a finding in our last APRA audit.</div>
+  </div>
+  <div class="nav">
+    <button class="btn-outline" onclick="goTo('s-q2')">Back</button>
+    <button class="btn-primary" id="q3-next" onclick="goTo('s-q4')" disabled>Continue</button>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div id="s-q4" class="screen">
+  <div class="header-bar">
+    <div class="ki-logo">KeyInvest</div>
+    <div class="header-title">Section 4 of 4 — Incident reporting</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:82%"></div></div>
+  </div>
+  <div class="sec-head"><div class="sec-num">4</div><div class="sec-title">Scenario: something has gone wrong</div></div>
+  <div class="scenario">
+    <div class="scenario-label">Any team member</div>
+    You receive an email asking you to click a link to "re-verify your KeyInvest account." You click it before realising it looked unusual. The page asked for your username and password — you're not sure whether you entered anything. You close the browser.
+  </div>
+  <div class="card">
+    <div class="card-title">What is the most important thing to do right now?</div>
+    <div class="options" id="q4-opts">
+      <button class="opt" onclick="answer('q4',0,false)">Wait and see — if nothing bad happens in the next 24 hours it was probably fine.</button>
+      <button class="opt" onclick="answer('q4',1,false)">Change your password immediately and don't mention it to avoid embarrassment.</button>
+      <button class="opt" onclick="answer('q4',2,true)">Report it to the technology team immediately — even if you are not sure what happened.</button>
+      <button class="opt" onclick="answer('q4',3,false)">Forward the email to your team leader and let them handle it.</button>
+    </div>
+    <div class="feedback" id="q4-fb"><div class="fb-head" id="q4-fh"></div><div id="q4-ft"></div></div>
+  </div>
+  <div class="card orange-card">
+    <span class="badge badge-orange" style="margin-bottom:0.6rem;">Who to contact — right now</span>
+    <div class="chk" style="margin-top:0.5rem;">
+      <div class="chk-row"><div class="chk-dot" style="background:#fbeee8;color:var(--orange);">1</div><div><strong>Bill Young — Head of Technology.</strong> Your first call for any suspected incident, no matter how minor you think it is.</div></div>
+      <div class="chk-row"><div class="chk-dot" style="background:#fbeee8;color:var(--orange);">2</div><div><strong>Southern Cyber SOC.</strong> Our 24/7 security operations centre. Bill will engage them. Do not wait for certainty before reporting.</div></div>
+      <div class="chk-row"><div class="chk-dot" style="background:#fbeee8;color:var(--orange);">3</div><div><strong>Do not delete anything.</strong> Preserve the email, the browser tab, any screenshots. Evidence is critical.</div></div>
+    </div>
+    <hr class="div">
+    <div class="card-body"><strong>Under CPS 234, APRA must be notified within 10 business days of a material security incident.</strong> Under the Privacy Act, a notifiable data breach must be reported within 30 days. Fast internal reporting starts that clock correctly — and protects you.</div>
+  </div>
+  <div class="nav">
+    <button class="btn-outline" onclick="goTo('s-q3')">Back</button>
+    <button class="btn-primary" id="q4-next" onclick="goTo('s-complete')" disabled>Finish module</button>
+  </div>
+</div>
+
+<!-- COMPLETE -->
+<div id="s-complete" class="screen">
+  <div class="header-bar">
+    <div class="ki-logo">KeyInvest</div>
+    <div class="header-title">Module complete</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:100%"></div></div>
+  </div>
+  <div class="score-ring"><div class="score-big" id="final-score">—</div><div class="score-sub">questions</div></div>
+  <div class="card" style="text-align:center;">
+    <div class="card-title" id="score-heading"></div>
+    <div class="card-body" id="score-message"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Your key takeaways</div>
+    <ul class="kl">
+      <li>Always verify identity before sharing any member information — emotion and urgency are tactics.</li>
+      <li>Any bank detail or beneficiary change requires an outbound call to a verified number. Never act on email alone.</li>
+      <li>Member data stays in Garradin. Uncontrolled copies are a security and compliance risk.</li>
+      <li>Report suspected incidents immediately to Bill Young. Do not wait for certainty. Do not delete evidence.</li>
+      <li>You are a CPS 234 control. APRA expects us to prove it.</li>
+    </ul>
+  </div>
+
+  <!-- COMPLETION DECLARATION -->
+  <div class="completion-form" id="decl-form">
+    <h3>Completion declaration</h3>
+    <div class="form-row">
+      <label>Full name</label>
+      <input type="text" id="decl-name" placeholder="Your full name" />
+    </div>
+    <div class="form-row">
+      <label>Team / role</label>
+      <input type="text" id="decl-role" placeholder="e.g. Investor Services, Distribution" />
+    </div>
+    <div class="check-row-consent">
+      <input type="checkbox" id="decl-consent" />
+      <span>I confirm I have completed this module and understand my obligations under CPS 234 and CPS 230 as described.</span>
+    </div>
+    <button class="btn-submit" id="decl-btn" onclick="submitDeclaration()" disabled>Record my completion</button>
+  </div>
+
+  <div class="completion-confirmed" id="decl-confirmed">
+    <h3>✓ Completion recorded</h3>
+    <p id="decl-summary"></p>
+    <p style="margin-top:0.5rem;">Your reference code: <span class="ref-code" id="decl-ref"></span></p>
+    <p style="margin-top:0.5rem;font-size:12px;color:#085041;">Screenshot or print this page for your records. This information is also submitted to the KeyInvest training register for APRA reporting.</p>
+  </div>
+
+  <div class="nav" style="justify-content:center;">
+    <button class="btn-outline" onclick="restart()">Restart module</button>
+  </div>
+</div>
+
+</div><!-- .wrap -->
+<script>
+/* ============================================================
+   SCORM 1.2 API WRAPPER
+   Finds the LMS API object, then exposes helper functions.
+   Safe to use offline: if no API is found, calls become no-ops.
+   ============================================================ */
+var SCORM = (function(){
+  var api = null, found = false, initialized = false, finished = false;
+  function findAPI(win){
+    var n = 0;
+    while (win && !win.API && win.parent && win.parent !== win && n++ < 10) win = win.parent;
+    return win ? win.API : null;
+  }
+  function getAPI(){
+    if (found) return api;
+    var a = findAPI(window);
+    if (!a && window.opener) a = findAPI(window.opener);
+    api = a; found = true;
+    return api;
+  }
+  function init(){
+    var a = getAPI();
+    if (!a || initialized) return !!a;
+    var r = a.LMSInitialize("");
+    initialized = (r === "true" || r === true);
+    return initialized;
+  }
+  function set(k, v){
+    var a = getAPI(); if (!a || !initialized) return false;
+    var r = a.LMSSetValue(k, String(v));
+    return (r === "true" || r === true);
+  }
+  function get(k){
+    var a = getAPI(); if (!a || !initialized) return "";
+    return a.LMSGetValue(k) || "";
+  }
+  function commit(){
+    var a = getAPI(); if (!a || !initialized) return false;
+    return a.LMSCommit("") === "true" || a.LMSCommit("") === true;
+  }
+  function finish(){
+    var a = getAPI(); if (!a || !initialized || finished) return;
+    a.LMSCommit("");
+    a.LMSFinish("");
+    finished = true;
+  }
+  return {
+    init: init, set: set, get: get, commit: commit, finish: finish,
+    isConnected: function(){ return !!getAPI(); }
+  };
+})();
+
+/* Initialize the SCORM session on load and set sensible defaults. */
+window.addEventListener('load', function(){
+  if (SCORM.init()) {
+    /* Resume previous session if any; otherwise mark incomplete. */
+    var status = SCORM.get('cmi.core.lesson_status');
+    if (!status || status === 'not attempted' || status === 'unknown') {
+      SCORM.set('cmi.core.lesson_status', 'incomplete');
+    }
+    SCORM.set('cmi.core.score.min', '0');
+    SCORM.set('cmi.core.score.max', '4');
+    SCORM.commit();
+  }
+});
+
+/* Ensure we cleanly close the SCORM session if the user navigates away
+   before submitting the completion declaration. */
+window.addEventListener('beforeunload', function(){ SCORM.finish(); });
+window.addEventListener('pagehide', function(){ SCORM.finish(); });
+
+var scores={q1:null,q2:null,q3:null,q4:null};
+var fb={
+  q1:{c:{h:'Correct.',t:'Expressing genuine sympathy before verification is important — but identity must be confirmed before any account information is disclosed. Social engineering attacks frequently use grief and urgency to bypass verification. Your compassion is an asset; your process is a control.'},w:{h:'Not quite.',t:'Disclosing member information without identity verification — even to someone who sounds distressed — is a security breach. Transferring to a manager or requesting an email does not resolve the underlying issue: no information should move until identity is confirmed through your standard procedure.'}},
+  q2:{c:{h:'Correct.',t:'Email-based bank account fraud is one of the most common attack vectors in financial services. The request to "not call" is the clearest warning sign. Always verify financial change requests by calling a number already on file — not one provided in the suspicious email.'},w:{h:'Not quite.',t:'Acting on or replying to this email — even to ask for more detail — risks escalating a fraudulent exchange. Forwarding to a leader without stopping the request is also insufficient. The only correct action is to stop, pick up the phone using a verified number already on file, and confirm independently.'}},
+  q3:{c:{h:'Correct.',t:'Exporting member records out of Garradin into local files creates uncontrolled copies outside our data security perimeter. Password protection helps but does not solve the problem. The colleague should access the data through the system, not through a copy that can be forwarded, saved, or leaked.'},w:{h:'Not quite.',t:'The core issue is creating an uncontrolled copy of member data outside the system of record. Internal email, the N: drive, and password protection all fail to address the fundamental risk: once data is in an Excel file outside Garradin, we have no audit trail and no control over where it goes next.'}},
+  q4:{c:{h:'Correct — and fast matters.',t:'Report immediately, even if you are unsure whether anything actually happened. Our security team and Southern Cyber SOC need early visibility to contain potential damage. Under CPS 234, APRA must be notified within 10 business days of a material incident. That clock starts at the incident, not at the moment you are certain about it.'},w:{h:'Not quite.',t:'Waiting, changing your password in secret, or delegating upward without triggering a formal response are all insufficient. The only correct action is immediate notification to the technology team. Speed is critical — attackers may already have credentials and be moving. Do not delete evidence.'}}
+};
+function answer(q,idx,correct){
+  var opts=document.getElementById(q+'-opts').getElementsByTagName('button');
+  for(var i=0;i<opts.length;i++)opts[i].disabled=true;
+  opts[idx].className='opt '+(correct?'correct':'wrong');
+  if(!correct){for(var j=0;j<opts.length;j++){if(opts[j].onclick&&opts[j].onclick.toString().indexOf('true')>-1)opts[j].className='opt correct';}}
+  scores[q]=correct?1:0;
+  var f=document.getElementById(q+'-fb');
+  var d=correct?fb[q].c:fb[q].w;
+  f.className='feedback show '+(correct?'fb-correct':'fb-wrong');
+  document.getElementById(q+'-fh').textContent=d.h;
+  document.getElementById(q+'-ft').textContent=d.t;
+  var nx=document.getElementById(q+'-next');if(nx)nx.disabled=false;
+}
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='s-complete')renderScore();
+}
+function renderScore(){
+  var total=(scores.q1||0)+(scores.q2||0)+(scores.q3||0)+(scores.q4||0);
+  document.getElementById('final-score').textContent=total+'/4';
+  var h=document.getElementById('score-heading'),m=document.getElementById('score-message');
+  if(total===4){h.textContent='Excellent — full marks.';m.textContent='You answered all scenarios correctly. You understand our controls and your role in them. That is exactly what APRA expects us to demonstrate.';}
+  else if(total>=2){h.textContent='Good — review the scenarios you missed.';m.textContent='You have a solid baseline. Review the feedback on any incorrect answers — the nuance matters when the real situation arrives.';}
+  else{h.textContent='Please review this module again.';m.textContent='The scenarios you missed represent our highest-risk situations. Please re-read the feedback and consider speaking with your team leader about the correct procedures.';}
+}
+document.getElementById('decl-consent').addEventListener('change',function(){
+  document.getElementById('decl-btn').disabled=!this.checked;
+});
+function submitDeclaration(){
+  var name=document.getElementById('decl-name').value.trim();
+  var role=document.getElementById('decl-role').value.trim();
+  if(!name){alert('Please enter your full name.');return;}
+  var now=new Date();
+  var ds=now.toLocaleDateString('en-AU',{day:'2-digit',month:'long',year:'numeric'});
+  var ts=now.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+  var score=(scores.q1||0)+(scores.q2||0)+(scores.q3||0)+(scores.q4||0);
+  var ref='KI-CYB-'+now.getFullYear()+('0'+(now.getMonth()+1)).slice(-2)+('0'+now.getDate()).slice(-2)+'-'+Math.random().toString(36).substr(2,5).toUpperCase();
+  document.getElementById('decl-form').style.display='none';
+  var conf=document.getElementById('decl-confirmed');
+  conf.style.display='block';
+  document.getElementById('decl-summary').textContent=name+(role?' ('+role+')':'')+' completed the KeyInvest Cyber Security Awareness module on '+ds+' at '+ts+', scoring '+score+'/4.';
+  document.getElementById('decl-ref').textContent=ref;
+
+  /* ---- Report to the LMS via SCORM 1.2 ----
+     Pass mark: 3/4 (75%). Below 3 records as "failed" so the LMS can
+     prompt a retake. Score is reported as the raw 0-4 value. */
+  if (SCORM.isConnected() && SCORM.init()) {
+    SCORM.set('cmi.core.score.raw', String(score));
+    SCORM.set('cmi.core.score.min', '0');
+    SCORM.set('cmi.core.score.max', '4');
+    SCORM.set('cmi.core.lesson_status', score >= 3 ? 'passed' : 'failed');
+    /* Store the reference code in suspend_data so it travels with the
+       completion record and can be retrieved by the LMS admin. */
+    SCORM.set('cmi.suspend_data', 'ref='+ref+';name='+name+';role='+role+';score='+score+'/4');
+    SCORM.commit();
+    SCORM.finish();
+  }
+}
+function restart(){
+  scores={q1:null,q2:null,q3:null,q4:null};
+  ['q1','q2','q3','q4'].forEach(function(q){
+    var opts=document.getElementById(q+'-opts').getElementsByTagName('button');
+    for(var i=0;i<opts.length;i++){opts[i].className='opt';opts[i].disabled=false;}
+    document.getElementById(q+'-fb').className='feedback';
+    var nx=document.getElementById(q+'-next');if(nx)nx.disabled=true;
+  });
+  document.getElementById('decl-name').value='';
+  document.getElementById('decl-role').value='';
+  document.getElementById('decl-consent').checked=false;
+  document.getElementById('decl-btn').disabled=true;
+  document.getElementById('decl-form').style.display='block';
+  document.getElementById('decl-confirmed').style.display='none';
+  goTo('s-intro');
+}
+</script>
+</body>
+</html>
